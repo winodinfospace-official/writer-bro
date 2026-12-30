@@ -1,0 +1,27 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const http=require('node:http');
+const root=path.resolve(__dirname,'..');
+const server=http.createServer((req,res)=>{let file=path.join(root,new URL(req.url,'http://localhost').pathname==='/'?'index.html':new URL(req.url,'http://localhost').pathname);if(!file.startsWith(root)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html');res.end(fs.readFileSync(file));});
+(async()=>{let browser;try{
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port;
+browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox']});
+const page=await browser.newPage({viewport:{width:1440,height:950},acceptDownloads:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+await page.goto(url);
+const heading=page.locator('.block.scene').first();await heading.fill('INT. ಮನೆ - DAY');await heading.press('End');await heading.press('Enter');
+assert.equal(await page.locator('.block.action').count(),1);await page.locator('.block.action').fill('ಅವನು ಬಾಗಿಲು ತೆರೆಯುತ್ತಾನೆ.');
+await page.locator('#synopsis').fill('ಮನೆಗೆ ಆಗಮನ');await page.locator('#intention').fill('ಒಪ್ಪಿಗೆ');await page.locator('#addScene').click();await page.locator('.block.scene').nth(1).fill('EXT. ರಸ್ತೆ - NIGHT');await page.locator('.block.scene').nth(1).press('Enter');await page.locator('.block.action').nth(1).fill('ಅವಳು ಕಾಯುತ್ತಿದ್ದಾಳೆ.');
+await page.locator('#outlineView').click();assert.equal(await page.locator('.outline-card').count(),2);assert.equal(await page.locator('#outline-synopsis-0').inputValue(),'ಮನೆಗೆ ಆಗಮನ');
+await page.getByRole('button',{name:'Move outline scene 2 up'}).click();assert.match(await page.locator('.outline-card h3').first().innerText(),/ರಸ್ತೆ/);await page.locator('#undoBtn').click();assert.match(await page.locator('.outline-card h3').first().innerText(),/ಮನೆ/);await page.locator('#redoBtn').click();assert.match(await page.locator('.outline-card h3').first().innerText(),/ರಸ್ತೆ/);
+await page.locator('#editorView').click();assert.match(await page.locator('.block.scene').first().innerText(),/ರಸ್ತೆ/);assert.match(await page.locator('.block.action').first().innerText(),/ಕಾಯುತ್ತಿದ್ದಾಳೆ/);
+await page.locator('.scene-row').first().dragTo(page.locator('.scene-row').nth(1));assert.match(await page.locator('.block.scene').first().innerText(),/ಮನೆ/);
+await page.locator('#title').fill('ಕನ್ನಡ ಚಿತ್ರ');await page.locator('#saveBtn').click();await page.reload();assert.equal(await page.locator('#title').inputValue(),'ಕನ್ನಡ ಚಿತ್ರ');assert.match(await page.locator('.block.action').first().innerText(),/ಬಾಗಿಲು/);
+const downloadPromise=page.waitForEvent('download');await page.locator('#wbsBtn').click();const download=await downloadPromise;const data=JSON.parse(fs.readFileSync(await download.path(),'utf8'));assert.equal(data.version,2);assert.equal(data.blocks.length,4);assert.equal(data.scenes[0].synopsis,'ಮನೆಗೆ ಆಗಮನ');
+await page.locator('#newBtn').click();assert.equal(await page.locator('.block.scene').count(),1);await page.locator('#recoverBtn').click();assert.equal(await page.locator('.block.scene').count(),2);assert.equal(await page.locator('#title').inputValue(),'ಕನ್ನಡ ಚಿತ್ರ');
+const legacy={title:'Legacy ಕನ್ನಡ',blocks:[{id:'a',type:'scene',text:'INT. ಹಳ್ಳಿ - DAY'},{id:'b',type:'dialogue',text:'ನಮಸ್ಕಾರ'}],active:'b'};
+await page.locator('#fileInput').setInputFiles({name:'legacy.wbs',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy))});await page.waitForFunction(()=>document.getElementById('title').value==='Legacy ಕನ್ನಡ');assert.equal(await page.locator('.block.dialogue').innerText(),'ನಮಸ್ಕಾರ');
+await page.locator('#fileInput').setInputFiles({name:'bad.wbs',mimeType:'application/json',buffer:Buffer.from('{"blocks":[{"type":"bogus","text":"bad"}]}')});await page.waitForTimeout(200);assert.equal(await page.locator('#title').inputValue(),'Legacy ಕನ್ನಡ');
+await page.setViewportSize({width:390,height:844});await page.waitForTimeout(400);assert.ok(await page.locator('#sceneList').isVisible());assert.ok(await page.locator('.fmt').first().isVisible());await page.locator('#outlineView').click();assert.ok(await page.locator('.outline-card').isVisible());assert.deepEqual(errors,[]);
+const fresh=await browser.newPage();await fresh.addInitScript(({legacy})=>{if(!localStorage.getItem('writerbro-kannada-v2'))localStorage.setItem('writerbro-kannada-v2',JSON.stringify(legacy));},{legacy});await fresh.goto(url);assert.equal(await fresh.locator('#title').inputValue(),'Legacy ಕನ್ನಡ');assert.equal(await fresh.locator('.block.dialogue').innerText(),'ನಮಸ್ಕಾರ');assert.equal(await fresh.evaluate(()=>JSON.parse(localStorage.getItem('writerbro-kannada-v2')).title),'Legacy ಕನ್ನಡ');
+console.log('PASS: browser editing, Kannada, formatting, outline sync, drag and drop, undo/redo, autosave, WBS export/import, invalid import, recovery, mobile controls, legacy storage migration.');
+}finally{await browser?.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1});
