@@ -7,6 +7,17 @@
   'use strict';
   const TYPES=['scene','action','character','dialogue','parenthetical','transition'];
   const uid=()=>typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+  const FONTS=['Noto Sans Kannada','Noto Serif Kannada','Nirmala UI','Tunga','Arial','Georgia','Courier New'];
+  function style(v){const o={};if(!v||typeof v!=='object')return o;
+    if(FONTS.includes(v.font))o.font=v.font;
+    if(Number.isFinite(v.size)&&v.size>=8&&v.size<=36)o.size=v.size;
+    for(const k of ['bold','italic','underline','strike','pageBreak'])if(typeof v[k]==='boolean')o[k]=v[k];
+    if(['left','center','right','justify'].includes(v.align))o.align=v.align;
+    for(const k of ['color','highlight'])if(typeof v[k]==='string'&&/^#[0-9a-f]{6}$/i.test(v[k]))o[k]=v[k];
+    if(Number.isFinite(v.spacing)&&v.spacing>=1&&v.spacing<=3)o.spacing=v.spacing;
+    if(Number.isFinite(v.indent)&&v.indent>=0&&v.indent<=100)o.indent=v.indent;
+    return o;
+  }
   const block=(type='action',text='')=>({id:uid(),type,text});
   const scene=(heading='',blocks=[])=>({id:uid(),heading:block('scene',heading),synopsis:'',intention:'',blocks});
   const blank=()=>({version:2,title:'',scenes:[scene()],active:null});
@@ -17,7 +28,7 @@
     function id(value){let v=typeof value==='string'&&value.length<=128&&value&&!used.has(value)?value:uid(); while(used.has(v))v=uid();used.add(v);return v;}
     function readBlock(b,heading=false){
       if(!b||typeof b.text!=='string'||!TYPES.includes(b.type)||heading!==(b.type==='scene'))throw Error('Invalid screenplay block');
-      return {id:id(b.id),type:b.type,text:b.text};
+      const result={id:id(b.id),type:b.type,text:b.text};const formatting=style(b.style);if(Object.keys(formatting).length)result.style=formatting;return result;
     }
     const out={version:2,title:raw.title||'',scenes:[],active:typeof raw.active==='string'?raw.active:null};
     if(Array.isArray(raw.scenes)){
@@ -59,5 +70,5 @@
   }
   function nextType(t){return ({scene:'action',character:'dialogue',dialogue:'action',parenthetical:'dialogue',transition:'scene',action:'action'})[t]||'action';}
   function exportProject(p){return {...copy(p),blocks:copy(flatten(p))};}
-  return {TYPES,block,scene,blank,copy,normalize,flatten,find,addScene,moveScene,insert,format,removeEmpty,nextType,exportProject};
+  return {TYPES,FONTS,style,block,scene,blank,copy,normalize,flatten,find,addScene,moveScene,insert,format,removeEmpty,nextType,exportProject};
 });

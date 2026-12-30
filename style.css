@@ -33,3 +33,46 @@ body{display:flex;flex-direction:column;min-height:100dvh}
 @media(max-width:1100px){.app{grid-template-columns:185px minmax(0,1fr) 190px}.workspace{padding:16px}.sidebar.right{display:flex}.pages,.page{width:100%}.page{padding:56px 42px 70px}}
 @media(max-width:750px){body{overflow:auto;height:auto}.topbar{position:sticky;top:0}.app{display:flex;flex-direction:column;height:auto}.sidebar.left{display:flex;max-height:200px}.left-foot,.right-foot{display:none}.sidebar.right{display:flex;order:1}.workspace{order:2;overflow:visible;padding:12px}.format-list{display:flex;flex-wrap:wrap;gap:4px}.fmt{width:auto;padding:8px}.scene-details{display:grid;grid-template-columns:1fr 1fr;gap:5px}.scene-details h3{grid-column:1/-1}.scene-details label{grid-column:1/-1}.scene-details textarea{grid-column:1/-1}.page{padding:35px 32px 54px;min-height:650px}.blocks{min-height:0}.block.scene::before{left:-24px}.page-number{bottom:16px}.status{margin-top:auto}.viewbar{flex-wrap:wrap}.brand{min-width:150px}}
 @media print{body{display:block;height:auto}.topbar,.viewbar,.sidebar,.status,#outline{display:none!important}.app{display:block}.workspace{padding:0;overflow:visible}.pages,.pages[hidden]{display:block!important;width:auto}.page{width:210mm;min-height:297mm;height:auto;transform:none;margin:0;box-shadow:none;padding:18mm 20mm;break-after:page}.page:last-child{break-after:auto}.block{break-inside:avoid}.page-number{bottom:8mm}.block:focus{background:none}}
+
+.richbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 12px;background:#181815;border-bottom:1px solid #3b3a35;flex-shrink:0}
+.richbar label{display:flex;gap:5px;align-items:center;font-size:12px;color:#c9c6bd}
+.richbar button,.richbar select{color:#eee;background:#292822;border:1px solid #514b3d;border-radius:4px;padding:6px;font:inherit;font-size:12px}
+.richbar button{cursor:pointer}.richbar button[aria-pressed=true]{color:#f0b35b;background:#392d1f;border-color:#eaa044}
+.richbar input[type=color]{width:26px;height:26px;border:1px solid #514b3d;background:transparent;padding:2px;border-radius:4px}
+@page{size:A4;margin:0}
+@media print{.richbar{display:none!important}.page{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media(max-width:750px){.richbar{padding:6px;gap:4px}.richbar label{font-size:11px}}
+
+/* V2.2.1: professional screenplay defaults, unobtrusive custom formatting. */
+.format-panel[hidden],#formatToggle[hidden]{display:none!important}
+.format-panel{background:#191916;border-bottom:1px solid #3b3a35;flex-shrink:0}
+.format-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 6px}
+.format-panel-heading strong{display:block;color:#e8bb7b;font-size:14px;font-weight:600}
+.format-panel-heading small{display:block;color:#a7a299;font-size:12px;margin-top:4px}
+.format-panel-heading button{border:0;background:transparent;color:#c9c6bd;font-size:18px;padding:8px;cursor:pointer}
+.format-panel .richbar{border:0;padding:8px 16px 14px}
+.richbar label{font-size:14px}
+.richbar button,.richbar select{font-size:14px;padding:8px}
+#formatToggle{margin-left:auto;color:#d5cbbd;font-weight:500}
+#formatToggle[aria-expanded=true]{border-color:#eaa044;background:#2c251a;color:#f0b35b}
+#recoverBtn{margin-left:0;color:#b9b6ac}
+.viewbar{align-items:center;gap:6px;padding:9px 12px}
+.viewbar button{font-size:13px;padding:8px 11px;border-radius:6px;min-height:36px}
+.page .block{font-family:"Noto Sans Kannada","Nirmala UI","Tunga","Noto Sans",sans-serif;font-size:12pt;line-height:1.5}
+.page .block.scene{border-bottom:0;margin-bottom:8px;font-weight:700}
+.page .block.action{text-align:left}
+.page .block.character{margin-top:8px;text-align:center;font-weight:700}
+.page .block.dialogue{margin-left:auto;margin-right:auto;max-width:60%;text-align:left}
+.page .block.parenthetical{margin-left:auto;margin-right:auto;max-width:48%;font-style:italic;text-align:left}
+.page .block.transition{text-align:right;font-weight:700}
+@media(max-width:750px){
+ .viewbar{padding:8px;gap:5px;flex-wrap:nowrap}
+ .viewbar button{font-size:12px;padding:8px 7px;min-height:38px;white-space:nowrap}
+ #formatToggle span{display:none}
+ #formatToggle{margin-left:auto}
+ .format-panel .richbar{padding:8px 12px 12px;gap:7px}
+ .format-panel-heading{padding:10px 12px 4px}
+ .richbar label,.richbar button,.richbar select{font-size:13px}
+ .page .block{font-size:12pt;line-height:1.5}
+}
+@media print{.format-panel{display:none!important}}

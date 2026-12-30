@@ -23,3 +23,9 @@ Run `python -m http.server 8000` from this directory and open `http://localhost:
 - `node --check app.js && node --check model.js`
 
 Offline recovery here means browser-local storage, not guaranteed offline loading or cross-device backup. Download .wbs files regularly. The recovery slot is a single previous draft, not version history.
+
+## V2.2 local-only extension
+See START-HERE.txt for usage and limitations. The local package adds block-level font, size, weight, italic, underline, strike, alignment, text/highlight color, spacing, indentation and page-break styling preserved in WBS; native DOCX generation and Fountain export. No Supabase project is connected. Original V2.1 GitHub branch and production remain unmodified.
+
+## V2.2.1 premium writing interface
+The private preview now uses a 12-point Kannada-compatible screenplay default, element-based alignment and spacing, and a compact **Aa Formatting** control. Optional paragraph-level overrides remain available, hidden by default and entirely hidden in One-Line Order. Existing WBS paragraph overrides are preserved. Native DOCX export and Fountain export are included. The private preview is separate from the original production domain; database connection, collaboration, and full mobile/browser/export visual verification remain pending.

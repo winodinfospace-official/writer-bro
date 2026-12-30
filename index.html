@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#121212">
   <title>Writer Bro — Kannada Screenplay Studio</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2.2.1">
 </head>
 <body>
 <header class="topbar">
@@ -14,11 +14,20 @@
   <input id="title" class="title" placeholder="Untitled Screenplay" aria-label="Script title">
   <div class="top-actions">
     <button id="undoBtn" title="Undo">Undo</button><button id="redoBtn" title="Redo">Redo</button><button id="newBtn">New</button><button id="openBtn">Open</button><button id="saveBtn" class="primary">Save</button>
-    <button id="wbsBtn">Download .wbs</button><button id="wordBtn">Word</button><button id="pdfBtn">Export PDF</button>
+    <button id="wbsBtn">Download .wbs</button><button id="wordBtn">DOCX</button><button id="fountainBtn">Fountain</button><button id="pdfBtn">Export PDF</button>
   </div>
 </header>
-<nav class="viewbar" aria-label="Workspace views"><button id="editorView" aria-pressed="true">Screenplay</button><button id="outlineView" aria-pressed="false">One-Line Order</button><button id="recoverBtn">Recover previous save</button></nav>
-<div class="app">
+<nav class="viewbar" aria-label="Workspace views"><button id="editorView" aria-pressed="true">Screenplay</button><button id="outlineView" aria-pressed="false">One-Line Order</button><button id="formatToggle" aria-expanded="false" aria-controls="formatPanel" title="Optional paragraph formatting">Aa <span>Formatting</span></button><button id="recoverBtn" title="Recover previous save">Recover</button></nav>
+<section id="formatPanel" class="format-panel" hidden aria-label="Optional paragraph formatting"><div class="format-panel-heading"><div><strong>Paragraph formatting</strong><small>Screenplay defaults apply automatically. Change only when needed.</small></div><button id="closeFormat" aria-label="Close formatting options">✕</button></div><div class="richbar">
+<label>Font <select id="font"><option value="">Auto · Kannada</option><option>Noto Sans Kannada</option><option>Noto Serif Kannada</option><option>Nirmala UI</option><option>Tunga</option><option>Arial</option><option>Georgia</option><option>Courier New</option></select></label>
+<label>Size <select id="size"><option value="">12 pt</option><option>8</option><option>10</option><option>11</option><option>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>32</option><option>36</option></select></label>
+<button id="bold" title="Bold paragraph"><b>B</b></button><button id="italic" title="Italic paragraph"><i>I</i></button><button id="underline" title="Underline paragraph"><u>U</u></button><button id="strike" title="Strikethrough paragraph"><s>S</s></button>
+<label>Align <select id="align"><option value="">Screenplay default</option><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option><option value="justify">Justify</option></select></label>
+<label>Text <input id="color" type="color" value="#171717"></label><label>Highlight <input id="highlight" type="color" value="#fff1a5"></label>
+<label>Line <select id="spacing"><option value="">Default</option><option>1</option><option>1.5</option><option>2</option><option>2.5</option><option>3</option></select></label>
+<label>Indent <select id="indent"><option value="">Default</option><option>0</option><option>20</option><option>40</option><option>60</option><option>100</option></select></label>
+<button id="pageBreak">Page break</button><button id="clearFormat">Reset to default</button>
+</div></section><div class="app">
   <aside class="sidebar left">
     <div class="side-head"><span>SCENES</span><button id="addScene" title="Add scene" aria-label="Add scene">+</button></div>
     <div id="sceneList" class="scene-list"></div>
@@ -28,7 +37,7 @@
     <div id="pages" class="pages"></div><section id="outline" hidden aria-label="One-line scene order"></section>
   </main>
   <aside class="sidebar right">
-    <div class="side-head"><span>FORMAT</span></div>
+    <div class="side-head"><span>SCREENPLAY ELEMENT</span></div>
     <div class="format-list">
       <button data-type="scene" class="fmt active"><b>Scene Heading</b><small>Ctrl+1</small></button>
       <button data-type="action" class="fmt"><b>Action</b><small>Ctrl+2</small></button>
@@ -44,7 +53,8 @@
 </div>
 <footer class="status"><span id="saveState">Local autosave on</span><span id="stats">1 page · 0 words</span><span>Kannada Unicode Ready</span></footer>
 <input id="fileInput" type="file" accept=".wbs,.json" hidden>
-<script src="model.js?v=2.1"></script>
-<script src="app.js?v=2.1"></script>
+<script src="model.js?v=2.2"></script>
+<script src="docx.js?v=2.2"></script>
+<script src="app.js?v=2.2.1"></script>
 </body>
 </html>
